@@ -88,8 +88,8 @@ The classification report and classical model comparisons also require correctio
 Clone the repository and create an isolated Python environment:
 
 ```bash
-git clone https://github.com/salehbedda/Disease-Prediction-Model-master.git
-cd Disease-Prediction-Model-master
+git clone https://github.com/salehbedda/malaria-cell-classification.git
+cd malaria-cell-classification
 python -m venv .venv
 ```
 
