@@ -1,124 +1,118 @@
-# Malaria Detection Using Deep Learning
+# Malaria Cell Classification
 
-## Project Overview
-This project implements a Convolutional Neural Network (CNN) using Keras to classify cell images as infected or uninfected by malaria. The goal is to assist in the early detection and treatment of malaria through automated image classification.
+Comparative computer vision experiments for classifying microscopic blood-cell images as **parasitized** or **uninfected**.
 
-## Features
-- **Deep Learning Architecture**: Uses Keras Sequential API to build a CNN with multiple layers, including convolutional, pooling, and dropout layers.
-- **Batch Normalization**: Improves training stability and accelerates convergence.
-- **Customizable Model**: Designed for easy experimentation with hyperparameters and layers.
-- **VGG16**: A pre-trained deep learning model fine-tuned for this task.
-- **Machine Learning**:
--   ***Support Vector Machine (SVM)**: A classical machine learning approach applied to extracted features.
--   **K-Nearest Neighbors (KNN)**: A distance-based classifier tested on the dataset.
+![Python](https://img.shields.io/badge/Python-3.x-3776AB?logo=python&logoColor=white)
+![TensorFlow](https://img.shields.io/badge/TensorFlow-Keras-FF6F00?logo=tensorflow&logoColor=white)
+![Status](https://img.shields.io/badge/Evaluation-under%20review-orange)
 
-## Installation
-To run this project, ensure you have the following dependencies installed:
+> **Research prototype — evaluation under review.** The published dataset contains exact duplicates across the training and evaluation splits. Historical scores are included for transparency, not as evidence of independent test performance. This project is not intended for clinical diagnosis or patient care.
 
-```bash
-pip install tensorflow keras matplotlib numpy
+## Overview
+
+This academic project explores traditional machine learning, custom convolutional neural networks and transfer learning for binary image classification. Its objectives are to compare modeling approaches, explore image augmentation and document the limitations of the experimental pipeline.
+
+## Approach
+
+- Image loading, resizing to 64 × 64 RGB and rescaling.
+- Training-time augmentation: rotations, shifts, zoom, shear and horizontal flips.
+- Classical classifiers using features extracted by VGG19 or a CNN.
+- Two custom CNN architectures and a VGG16-based transfer-learning model.
+- Feature fusion using ImageNet-initialized Xception and NASNetMobile.
+- Training callbacks, loss curves and exploratory classification metrics.
+
+### Fusion architecture
+
+```mermaid
+flowchart LR
+    A["RGB image · 64 × 64"] --> B["Resize · 71 × 71"]
+    A --> D["NASNetMobile"]
+    B --> C["Xception"]
+    C --> E["Global average pooling"]
+    D --> F["Global average pooling"]
+    E --> G["Concatenate"]
+    F --> G
+    G --> H["Dropout · 0.5"]
+    H --> I["Dense · sigmoid"]
+    I --> J["Binary prediction"]
 ```
 
-# 🐳 Running the Malaria Detection Project with Docker
-
-This section explains how to containerize and run the Malaria Detection project using Docker. Docker ensures a consistent environment across machines and simplifies deployment.
-
----
-
-## 📦 Step 1: Create a `Dockerfile`
-
-Create a file named `Dockerfile` in the root of your project:
-
-```Dockerfile
-# Use official Python image
-FROM python:3.10
-
-# Set working directory
-WORKDIR /app
-
-# Copy project files
-COPY . /app
-
-# Install dependencies
-RUN pip install --upgrade pip
-RUN pip install tensorflow keras matplotlib numpy scikit-learn
-
-# Expose port (optional, if using a web interface)
-EXPOSE 5000
-
-# Run the main script
-CMD ["python", "malaria_detection.py"]
-
-```
+The diagram describes the architecture implemented in the notebook; it does not imply clinical validation.
 
 ## Dataset
-The project requires a dataset of cell images, categorized into infected and uninfected classes. Ensure the dataset is organized as follows:
 
+The repository currently includes 43,390 image-file entries:
+
+| Directory | Image files |
+| --- | ---: |
+| Training | 27,558 |
+| Evaluation (named testing_set) | 15,832 |
+| Total | 43,390 |
+
+The evaluation split contains 7,952 parasitized and 7,880 uninfected images. A Git blob hash audit found that **all 15,832 evaluation images also appear in the training directory**, leaving 27,558 distinct image blobs across the two splits.
+
+The earlier documentation identifies Kaggle as the source, but the exact dataset release and redistribution terms have not yet been verified. See [dataset and evaluation audit](docs/evaluation-audit.md) for details.
+
+## Historical experiment results
+
+These figures are the saved notebook outputs, rounded for readability. The directory named testing_set was also used for validation during training, and its images overlap with training. **None of these values is an independently validated test score.**
+
+| Model | Recorded metric | Value |
+| --- | --- | ---: |
+| Custom CNN 1 | Evaluation accuracy | 95.83% |
+| Custom CNN 2 | Evaluation accuracy | 95.90% |
+| VGG16 | Final-epoch validation accuracy | 91.42% |
+| Xception + NASNetMobile fusion | Evaluation accuracy | 97.89% |
+
+The classification report and classical model comparisons also require correction because predictions may be compared with labels in a different order. Independent accuracy, precision, recall, F1 and ROC-AUC remain to be established.
+
+## Repository layout
+
+```text
+.
+├── malaria-pred.ipynb       # Original experimental notebook
+├── requirements.txt        # Proposed environment dependencies
+├── Malaria Cells/          # Historical dataset snapshot
+│   ├── training_set/
+│   └── testing_set/
+├── Test_Images/            # Example images
+├── docs/
+│   └── evaluation-audit.md
+├── Documentation.rst       # Documentation index
+├── docu.pdf                # Historical project report
+└── .gitignore
 ```
-./Malaria Cells
-  /single_prediction
-  /train
-    /Parasitized
-    /uninfected
-  /test
-    /Parasitized
-    /uninfected
-./Test_Images
+
+## Getting started
+
+Clone the repository and create an isolated Python environment:
+
+```bash
+git clone https://github.com/salehbedda/Disease-Prediction-Model-master.git
+cd Disease-Prediction-Model-master
+python -m venv .venv
 ```
 
+Activate the environment (Windows PowerShell: `.venv\Scripts\Activate.ps1`; macOS/Linux: `source .venv/bin/activate`), then:
 
-## Usage
-1. Clone the repository:
-   ```bash
-   git clone https://github.com/salehbeda41/Disease-Prediction-Model-master.git
-   cd Disease-Prediction-Model-master
-   ```
+```bash
+python -m pip install -r requirements.txt
+jupyter notebook malaria-pred.ipynb
+```
 
-2. Ensure the dataset is in place.
+Python 3.10 or 3.11 is a proposed starting point for the TensorFlow 2.12 environment. The dependency file has been reconciled with the notebook imports, but installation and end-to-end execution have not yet been tested. The notebook includes exploratory, out-of-order cells and references to saved model files that are not committed; running all cells from a fresh kernel is not currently supported. See the audit before attempting to reproduce the historical scores.
 
-3. Run the notebook:
-   ```bash
-   jupyter notebook malaria-pred.ipynb
-   ```
+## Next steps
 
-4. Follow the steps in the notebook to train and evaluate the model.
+- Create non-overlapping training, validation and test splits with duplicate and, where available, patient-level grouping.
+- Repair prediction-to-label alignment and binary ensemble voting.
+- Make the notebook reproducible from a clean environment and regenerate evaluation results.
+- Verify dataset provenance and move full datasets and generated model artifacts out of version control.
 
-## CNN Model Architecture
-The CNN model consists of:
-- Multiple convolutional layers with ReLU activation
-- Max pooling layers
-- Dropout layers for regularization
-- Batch normalization layers
-- Fully connected dense layers
+## License and data attribution
 
-## Results
-### CNN Model
-- **Training Accuracy**: 94.16%
-- **Validation Accuracy**: 95.88%
-- **Test Accuracy**: 95.93%
-- **Final Loss (Validation)**: 0.1159
-- **Final Loss (Test)**: 0.1092
+No verified license file is present in this repository. The earlier documentation referred to MIT, but licensing and third-party dataset terms need confirmation before a license is published.
 
-### VGG16
-- **Training Accuracy**: 87.99%
-- **Validation Accuracy**: 91.30%
-- **Final Validation Loss**: 0.2142
+## Author
 
-### Support Vector Machine (SVM)
-- **Accuracy**: 49.07%
-
-### K-Nearest Neighbors (KNN)
-- **Accuracy**: 50.26%
-
-## Contributing
-Contributions are welcome! Feel free to fork this repository and submit a pull request.
-
-## License
-This project is licensed under the MIT License. See the LICENSE file for details.
-
-## Acknowledgements
-- Keras for providing an easy-to-use deep learning API
-- [Kaggle] for the malaria cell images dataset
-
----
-Add or replace placeholders (e.g., `https://github.com/salehbeda41/Disease-Prediction-Model-master.git`, dataset source) with specific information.
+Saleh Gamal Bedda · [GitHub](https://github.com/salehbedda) · [LinkedIn](https://www.linkedin.com/in/salehbedda/)

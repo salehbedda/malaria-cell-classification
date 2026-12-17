@@ -1,0 +1,32 @@
+# Python environments and caches
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+.ipynb_checkpoints/
+.pytest_cache/
+
+# Local credentials and configuration
+.env
+.env.*
+!.env.example
+
+# Generated model artifacts and training outputs
+*.keras
+*.h5
+*.hdf5
+*.ckpt
+checkpoints/
+artifacts/
+training_logs.csv
+model_plot.png
+
+# Dataset directories (existing tracked files are unaffected)
+/Malaria Cells/
+/data/
+
+# OS and editor artifacts
+Thumbs.db
+.DS_Store
+.vscode/
+.idea/
